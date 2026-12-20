@@ -48,6 +48,9 @@ sequenceDiagram
 
 ```yaml
 provider: rest
+actuator:
+  username: ${V2CA_ADMIN_USERNAME}
+  password: ${V2CA_ADMIN_PASSWORD}
 properties:
   port: 3000 # HTTP server port
   meters:

@@ -23,14 +23,22 @@ The Dockerfile uses a multi-stage build:
 docker run -v $(pwd)/.v2carc.yaml:/app/.v2carc.yaml v2c-any
 ```
 
-For REST mode, you need to expose the HTTP port:
+For REST mode, you need to expose the HTTP port. Expose the actuator port
+(`8090` by default) too if you want to reach the health and admin endpoints:
 
 ```bash
 docker run \
   -p 3000:3000 \
+  -p 8090:8090 \
+  -e V2CA_ADMIN_USERNAME \
+  -e V2CA_ADMIN_PASSWORD \
   -v $(pwd)/.v2carc.yaml:/app/.v2carc.yaml \
   v2c-any
 ```
+
+Here the configuration file references the actuator credentials as
+`${V2CA_ADMIN_USERNAME}` and `${V2CA_ADMIN_PASSWORD}`. See
+[Actuator](./configuration#actuator).
 
 ### Environment Variables
 
@@ -50,10 +58,10 @@ MQTT broker (Mosquitto) and v2c-any.
 
 ### Services
 
-| Service  | Image                   | Ports  | Description         |
-| -------- | ----------------------- | ------ | ------------------- |
-| `broker` | `eclipse-mosquitto:2.0` | `1883` | MQTT broker         |
-| `app`    | Built from Dockerfile   | `3000` | v2c-any application |
+| Service  | Image                   | Ports          | Description         |
+| -------- | ----------------------- | -------------- | ------------------- |
+| `broker` | `eclipse-mosquitto:2.0` | `1883`         | MQTT broker         |
+| `app`    | Built from Dockerfile   | `3000`, `8090` | v2c-any application |
 
 ### Starting
 
@@ -107,9 +115,12 @@ services:
     container_name: v2c-any
     ports:
       - '3000:3000'
+      - '8090:8090'
     environment:
       - NODE_ENV=production
       - V2CA_LOG_LEVEL=${V2CA_LOG_LEVEL:-info}
+      - V2CA_ADMIN_USERNAME
+      - V2CA_ADMIN_PASSWORD
     volumes:
       - ./.v2carc.yaml:/app/.v2carc.yaml:ro
     depends_on:

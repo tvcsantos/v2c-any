@@ -65,6 +65,9 @@ Create a `.v2carc.yaml` file in your working directory:
 
 ```yaml
 provider: mqtt
+actuator:
+  username: ${V2CA_ADMIN_USERNAME}
+  password: ${V2CA_ADMIN_PASSWORD}
 properties:
   url: mqtt://localhost:1883
   meters:

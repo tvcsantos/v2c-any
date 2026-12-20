@@ -96,6 +96,9 @@ configuration. Create a configuration file in one of these formats:
 
 ```yaml
 provider: mqtt
+actuator:
+  username: ${V2CA_ADMIN_USERNAME}
+  password: ${V2CA_ADMIN_PASSWORD}
 properties:
   url: mqtt://localhost:1883
   meters:
@@ -150,6 +153,9 @@ wallboxes can poll.
 
 ```yaml
 provider: rest
+actuator:
+  username: ${V2CA_ADMIN_USERNAME}
+  password: ${V2CA_ADMIN_PASSWORD}
 properties:
   port: 3000
   meters:
@@ -195,6 +201,9 @@ Publishes power data directly to MQTT topics that V2C wallboxes subscribe to.
 
 ```yaml
 provider: mqtt
+actuator:
+  username: ${V2CA_ADMIN_USERNAME}
+  password: ${V2CA_ADMIN_PASSWORD}
 properties:
   url: mqtt://broker.local:1883
   meters:

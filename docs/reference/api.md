@@ -103,6 +103,58 @@ The body follows the same schema as the `EM1Status` object. At minimum, `id` and
 | `400` | Unknown meter ID or meter not in mock mode |
 | `500` | Internal error                             |
 
+## Actuator Endpoints
+
+The actuator runs in both modes, on its own port (`8090` by default, see
+[Actuator](/guide/configuration#actuator)).
+
+### `GET /actuator/health`
+
+Reports whether the application is ready. Same as
+`GET /actuator/health/readiness`. No authentication needed.
+
+```json
+{
+  "status": "UP"
+}
+```
+
+| Code  | Description                                       |
+| ----- | ------------------------------------------------- |
+| `200` | `UP`: the service has started                     |
+| `503` | `OUT_OF_SERVICE` (starting or stopping) or `DOWN` |
+
+### `GET /actuator/health/liveness`
+
+Reports that the process is running. Always returns `200` with
+`{ "status": "UP" }`. No authentication needed.
+
+### `GET /actuator/health/readiness`
+
+Same as `GET /actuator/health`.
+
+### `PUT /actuator/log-level`
+
+Changes the log level at runtime. Needs HTTP basic authentication with the
+actuator `username` and `password`.
+
+**Request Body:**
+
+```json
+{
+  "level": "debug"
+}
+```
+
+`level` is one of `trace`, `debug`, `info`, `warn`, `error`, `fatal` or
+`silent`.
+
+| Code  | Description                  |
+| ----- | ---------------------------- |
+| `204` | Log level updated            |
+| `400` | Invalid body                 |
+| `401` | Missing or wrong credentials |
+
 ## MQTT Topics
 
 When running in **MQTT mode**, v2c-any publishes to these topics:

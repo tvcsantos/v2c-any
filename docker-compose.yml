@@ -18,9 +18,13 @@ services:
     container_name: v2c-any
     ports:
       - '3000:3000'
+      - '8090:8090'
     environment:
       - NODE_ENV=production
       - V2CA_LOG_LEVEL=${V2CA_LOG_LEVEL:-info}
+      # Referenced by the actuator credentials in the configuration file
+      - V2CA_ADMIN_USERNAME=${V2CA_ADMIN_USERNAME:-admin}
+      - V2CA_ADMIN_PASSWORD=${V2CA_ADMIN_PASSWORD:-admin}
     volumes:
       # Mount configuration file if using external config
       - ./.v2carc.yaml:/app/.v2carc.yaml:ro

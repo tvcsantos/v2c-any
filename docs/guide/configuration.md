@@ -56,18 +56,28 @@ files.
 ## Top-Level Schema
 
 Every configuration file has the same top-level structure - a `provider`
-discriminator and a `properties` object:
+discriminator, an `actuator` object and a `properties` object:
 
 ```yaml
 provider: rest | mqtt
+actuator:
+  # ... actuator options
 properties:
   # ... mode-specific options
 ```
+
+> [!NOTE]
+>
+> To keep them short, the examples on the mode pages leave out the `actuator`
+> object. Your configuration file still needs it.
 
 ### REST Provider
 
 ```yaml
 provider: rest
+actuator:
+  username: ${V2CA_ADMIN_USERNAME}
+  password: ${V2CA_ADMIN_PASSWORD}
 properties:
   port: 3000 # HTTP server port
   meters:
@@ -83,6 +93,9 @@ See [REST Mode](./rest-mode) for full details.
 
 ```yaml
 provider: mqtt
+actuator:
+  username: ${V2CA_ADMIN_USERNAME}
+  password: ${V2CA_ADMIN_PASSWORD}
 properties:
   url: mqtt://localhost:1883 # MQTT broker URL
   username: user # Optional
@@ -97,6 +110,31 @@ properties:
 ```
 
 See [MQTT Mode](./mqtt-mode) for full details.
+
+## Actuator
+
+`v2ca` runs a second HTTP server, the actuator, for health checks and runtime
+controls. It is configured the same way in both modes:
+
+```yaml
+actuator:
+  port: 8090 # Optional, default: 8090
+  username: ${V2CA_ADMIN_USERNAME}
+  password: ${V2CA_ADMIN_PASSWORD}
+```
+
+| Option     | Type     | Required | Default | Description                          |
+| ---------- | -------- | -------- | ------- | ------------------------------------ |
+| `port`     | `number` | No       | `8090`  | Port for the actuator HTTP server    |
+| `username` | `string` | Yes      | -       | Username for the protected endpoints |
+| `password` | `string` | Yes      | -       | Password for the protected endpoints |
+
+In REST mode, `port` must differ from the REST server's `properties.port`.
+
+The health endpoints are public. The other endpoints use HTTP basic
+authentication with `username` and `password`. Reference the credentials with
+[variables](#variables) rather than writing them in the file. See
+[Actuator endpoints](/reference/api#actuator-endpoints).
 
 ## Meters
 

@@ -29,3 +29,11 @@ export const emaSchema = z.object({
 export type BreakerOptions = z.infer<typeof breakerScehema>;
 export type RetryOptions = z.infer<typeof retrySchema>;
 export type EmaOptions = z.infer<typeof emaSchema>;
+
+export const actuatorSchema = z.object({
+  port: z.number().int().min(1).max(65535).default(8090),
+  username: z.string().min(1),
+  password: z.string().min(1),
+});
+
+export type ActuatorOptions = z.infer<typeof actuatorSchema>;

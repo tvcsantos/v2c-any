@@ -66,7 +66,7 @@ async function main() {
   const service = executableServiceFactory.create(configuration);
 
   const actuatorRestService = new ActuatorRestService(
-    { port: 8090 },
+    configuration.actuator,
     () => service.state
   );
 

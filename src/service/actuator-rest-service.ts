@@ -10,8 +10,25 @@ import { logger } from '../utils/logger.js';
 import type { IncomingMessage, ServerResponse } from 'http';
 import type { Logger } from 'pino';
 import { AbstractExecutableService } from './abstract-executable-service.js';
-import { RestServiceProperties } from './rest-service.js';
 import type { ServiceState } from './executable-service.js';
+
+/**
+ * Configuration properties for `ActuatorRestService`.
+ */
+export type ActuatorRestServiceProperties = {
+  /**
+   * The port number on which the HTTP server will listen
+   */
+  port: number;
+  /**
+   * Username for the protected endpoints
+   */
+  username: string;
+  /**
+   * Password for the protected endpoints
+   */
+  password: string;
+};
 
 const logLevels = [
   'trace',
@@ -50,7 +67,7 @@ export class ActuatorRestService extends AbstractExecutableService {
   > | null = null;
 
   constructor(
-    private readonly properties: RestServiceProperties,
+    private readonly properties: ActuatorRestServiceProperties,
     private readonly getServiceState: () => ServiceState
   ) {
     super();
@@ -68,13 +85,7 @@ export class ActuatorRestService extends AbstractExecutableService {
    */
   protected async doStart(): Promise<void> {
     logger.info('Starting Actuator REST service...');
-    const username = process.env.V2CA_ADMIN_USERNAME;
-    const password = process.env.V2CA_ADMIN_PASSWORD;
-    if (!username || !password) {
-      throw new Error(
-        'V2CA_ADMIN_USERNAME and V2CA_ADMIN_PASSWORD must be set'
-      );
-    }
+    const { username, password } = this.properties;
 
     const app = Fastify({
       loggerInstance: logger,
