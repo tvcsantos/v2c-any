@@ -1,4 +1,5 @@
 import Fastify, {
+  LogController,
   type FastifyInstance,
   type FastifyReply,
   type FastifyTypeProviderDefault,
@@ -77,7 +78,7 @@ export class ActuatorRestService extends AbstractExecutableService {
 
     const app = Fastify({
       loggerInstance: logger,
-      disableRequestLogging: true,
+      logController: new LogController({ disableRequestLogging: true }),
     });
 
     this.app = app;

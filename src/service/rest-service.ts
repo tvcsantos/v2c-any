@@ -1,4 +1,5 @@
 import Fastify, {
+  LogController,
   type FastifyInstance,
   type FastifyTypeProviderDefault,
   type RawServerDefault,
@@ -101,7 +102,7 @@ export class RestService extends AbstractExecutableService {
     logger.info('Starting REST service...');
     const app = Fastify({
       loggerInstance: logger,
-      disableRequestLogging: true,
+      logController: new LogController({ disableRequestLogging: true }),
     });
 
     this.app = app;
