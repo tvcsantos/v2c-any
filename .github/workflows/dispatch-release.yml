@@ -1,3 +1,7 @@
+# Two-stage release: prepare writes the new version, changelog and release
+# notes without touching git; the job builds and checks the bumped tree; only
+# then does finalize commit, push, tag and create the GitHub release. A failed
+# build or check leaves nothing committed, pushed or tagged.
 name: Release (Manual)
 
 on:
@@ -9,8 +13,8 @@ on:
         default: false
 
 permissions:
-  contents: write
-  actions: write
+  contents: write # Push the release commit and tags, create GitHub releases
+  actions: write # Dispatch the publish workflow
 
 concurrency:
   group: release
@@ -31,66 +35,68 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+          cache: npm
 
       - name: Configure Git identity
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+      # Installed once for both stages: finalize reads the written version
+      # back through the plugin to check it against the plan
       - name: Install Versu Node Plugin
         run: npm i -g @versu/plugin-node
 
-      - name: Run Versu
-        id: versu
-        uses: versuhq/versu@v3
+      # Tag naming is set here only: prepare saves it in the release state
+      # and finalize reuses it
+      - name: Prepare release
+        id: prepare
+        uses: versuhq/versu@v6
         with:
+          mode: prepare
           strip-module-prefix: true
           tag-version-prefix: v
-          dry-run: ${{ inputs.dry-run }}
+          dry-run: ${{ inputs.dry-run == true }}
 
-      - name: Create GitHub releases
-        if: steps.versu.outputs.bumped == 'true' && !inputs.dry-run
-        uses: actions/github-script@v9
-        env:
-          CREATED_TAGS: ${{ steps.versu.outputs.created-tags }}
-          NOTES_PATHS: ${{ steps.versu.outputs.release-notes-paths }}
+      # Builds against the bumped package.json (prebuild regenerates the
+      # git-ignored src/utils/version.ts). Build outputs are git-ignored,
+      # so they stay out of the release commit.
+      - name: Build and check the release
+        if: steps.prepare.outputs.bumped == 'true' && inputs.dry-run != true
+        run: |
+          npm ci
+          npm run build
+          npm run check
+
+      # Skipped on dry runs (a dry-run prepare saves no state) and when
+      # nothing was bumped
+      - name: Finalize release
+        id: versu
+        if: steps.prepare.outputs.bumped == 'true' && inputs.dry-run != true
+        uses: versuhq/versu@v6
         with:
-          script: |
-            const fs = require("fs");
-
-            const createdTags = JSON.parse(process.env.CREATED_TAGS);
-            const notesPaths = JSON.parse(process.env.NOTES_PATHS);
-
-            for (const { moduleId, tag } of createdTags) {
-              const notes = notesPaths.find((entry) => entry.moduleId === moduleId);
-
-              await github.rest.repos.createRelease({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                tag_name: tag,
-                name: tag,
-                body: notes ? fs.readFileSync(notes.path, "utf8") : undefined,
-                // Fall back to GitHub's auto-generated notes if none were rendered
-                generate_release_notes: !notes,
-              });
-            }
+          mode: finalize
+          create-releases: true
 
       # Tags pushed with GITHUB_TOKEN don't trigger tag workflows,
       # so publishing is dispatched explicitly for each created tag.
       - name: Trigger publish
-        if: steps.versu.outputs.bumped == 'true' && !inputs.dry-run
-        uses: actions/github-script@v9
+        if: steps.versu.outputs.created-tags != '' && steps.versu.outputs.created-tags != '[]'
         env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           CREATED_TAGS: ${{ steps.versu.outputs.created-tags }}
-        with:
-          script: |
-            const createdTags = JSON.parse(process.env.CREATED_TAGS);
+        run: |
+          for tag in $(jq -r '.[].tag' <<< "$CREATED_TAGS"); do
+            gh workflow run dispatch-publish.yml --ref "$tag"
+          done
 
-            for (const { tag } of createdTags) {
-              await github.rest.actions.createWorkflowDispatch({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                workflow_id: "dispatch-publish.yml",
-                ref: tag,
-              });
-            }
+      - name: Summary
+        if: always() && steps.prepare.outputs.bumped == 'true'
+        env:
+          CHANGED: ${{ steps.prepare.outputs.changed-modules }}
+          DRY_RUN: ${{ inputs.dry-run == true }}
+        run: |
+          if [ "$DRY_RUN" = true ]; then title="Would release"; else title="Released"; fi
+          echo "### $title" >> "$GITHUB_STEP_SUMMARY"
+          echo "$CHANGED" | jq -r '.[] | "- \(.name): \(.from) → \(.to)"' >> "$GITHUB_STEP_SUMMARY"
