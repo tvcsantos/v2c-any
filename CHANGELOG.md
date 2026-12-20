@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- Next Version Placeholder -->
 
+## [0.11.0](https://github.com/tvcsantos/v2c-any/compare/v0.10.1...v0.11.0) - 2026-12-20
+
+### ✨ Features
+
+- Add support for variables in configuration files ([b9cbb37](https://github.com/tvcsantos/v2c-any/commit/b9cbb37ba3ae108eed79c47db063cd6d70c14d78))
+- Are more logs ([539d032](https://github.com/tvcsantos/v2c-any/commit/539d03252ea2927868977c56b78b10a075b10b60))
+- Improve actuator ([6041d99](https://github.com/tvcsantos/v2c-any/commit/6041d99621c4a4c41448fe3f65f222b34b1442f2))
+- Improve shutdown and add admin api ([ce7bef7](https://github.com/tvcsantos/v2c-any/commit/ce7bef785694bafb5da740f1dab5eafa87c63846))
+- Limit config discovery ([04449e6](https://github.com/tvcsantos/v2c-any/commit/04449e694a8213c7aef2f2e2a7afaace6297d779))
+
+### 📝 Documentation
+
+- Format code ([9dac64a](https://github.com/tvcsantos/v2c-any/commit/9dac64a4abf7034997c6c789470b79591d8039be))
+
+### 🎨 Styling
+
+- Fix formating ([20a0d4a](https://github.com/tvcsantos/v2c-any/commit/20a0d4ae5796956959a03c4892687597cc2ebf13))
+
 ## [0.10.1](https://github.com/tvcsantos/v2c-any/compare/v0.10.0...v0.10.1) - 2026-09-13
 
 ### 🔁 CI
