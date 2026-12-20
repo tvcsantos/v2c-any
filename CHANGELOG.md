@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- Next Version Placeholder -->
 
+## [0.11.2](https://github.com/tvcsantos/v2c-any/compare/v0.11.1...v0.11.2) - 2026-12-20
+
+### 🐛 Bug Fixes
+
+* Cleanup warning ([3bb95bd](https://github.com/tvcsantos/v2c-any/commit/3bb95bda0791c5544cf933427d96be225c8fbcde))
+
 ## [0.11.1](https://github.com/tvcsantos/v2c-any/compare/v0.11.0...v0.11.1) - 2026-12-20
 
 ### 🔁 CI
