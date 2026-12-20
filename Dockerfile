@@ -39,9 +39,6 @@ RUN chown -R nodejs:nodejs /app
 # Switch to non-root user
 USER nodejs
 
-# Expose the default REST API port (adjust if needed)
-EXPOSE 3000
-
 # Set NODE_ENV to production
 ENV NODE_ENV=production
 

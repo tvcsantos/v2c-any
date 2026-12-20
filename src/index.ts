@@ -8,6 +8,7 @@ import {
 } from './application-context.js';
 import { ConfigurationLoader } from './configuration/configuration-loader.js';
 import { ConfigurationValidator } from './configuration/configuration-validator.js';
+import { ConfigurationVariableResolver } from './configuration/configuration-variable-resolver.js';
 import { logger } from './utils/logger.js';
 import { MqttFeedExecutableServiceFactory } from './factory/mqtt-feed-executable-service-factory.js';
 import { EM1StatusProviderFactory } from './factory/em1-status-provider-factory.js';
@@ -25,7 +26,11 @@ async function main() {
   await loadDeviceModules();
 
   const configurationValidator = new ConfigurationValidator();
-  const configurationLoader = new ConfigurationLoader(configurationValidator);
+  const configurationVariableResolver = new ConfigurationVariableResolver();
+  const configurationLoader = new ConfigurationLoader(
+    configurationValidator,
+    configurationVariableResolver
+  );
   const configuration = await configurationLoader.load();
 
   let executableServiceFactory: ExecutableServiceFactory<unknown>;

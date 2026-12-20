@@ -39,6 +39,10 @@ docker run \
 | `NODE_ENV`       | `production` | Node.js environment |
 | `V2CA_LOG_LEVEL` | `info`       | Logging level       |
 
+Your configuration file can also reference any variable you pass to the
+container, for example with `docker run -e MQTT_PASSWORD`. See
+[Variables](./configuration#variables).
+
 ## Docker Compose
 
 The project includes a ready-to-use `docker-compose.yml` that starts both an

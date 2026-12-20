@@ -1,5 +1,6 @@
 import { cosmiconfig, type PublicExplorer } from 'cosmiconfig';
 import type { ConfigurationValidator } from './configuration-validator.js';
+import type { ConfigurationVariableResolver } from './configuration-variable-resolver.js';
 import { logger } from '../utils/logger.js';
 import type { Configuration } from '../schema/configuration.js';
 
@@ -14,8 +15,13 @@ export class ConfigurationLoader {
    * Creates a new configuration loader.
    * @param configurationValidator - Validator to ensure configuration
    * integrity
+   * @param configurationVariableResolver - Resolver for the variables
+   * referenced by the configuration
    */
-  constructor(private readonly configurationValidator: ConfigurationValidator) {
+  constructor(
+    private readonly configurationValidator: ConfigurationValidator,
+    private readonly configurationVariableResolver: ConfigurationVariableResolver
+  ) {
     // Initialize cosmiconfig explorer once for reuse across multiple loads
     this.explorer = cosmiconfig('v2ca', {
       searchStrategy: 'none',
@@ -31,10 +37,11 @@ export class ConfigurationLoader {
   }
 
   /**
-   * Loads and validates the v2ca configuration.
+   * Loads the v2ca configuration, resolves its variables and validates it.
    * @returns A promise that resolves to the fully merged and validated
    * configuration
-   * @throws {Error} If configuration loading or validation fails
+   * @throws {Error} If configuration loading, variable resolution or validation
+   * fails
    */
   async load(): Promise<Configuration> {
     try {
@@ -46,9 +53,11 @@ export class ConfigurationLoader {
       let config: Configuration;
 
       if (result?.config) {
-        // Configuration found - validate, and use it
+        // Configuration found - resolve its variables, validate, and use it
         logger.info({ source: result.filepath }, 'Configuration loaded');
-        config = this.configurationValidator.validate(result.config);
+        config = this.configurationValidator.validate(
+          this.configurationVariableResolver.resolve(result.config)
+        );
       } else {
         // No configuration found - throw an error
         logger.error('No configuration found');

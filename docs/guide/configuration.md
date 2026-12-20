@@ -24,6 +24,35 @@ These files can also be placed in a `.config` directory:
 `v2ca` searches only the current working directory. It checks the files listed
 above in order and uses the first configuration found.
 
+## Variables
+
+Any value can reference environment variables. Use them to keep credentials out
+of the file, or to share one file between environments:
+
+```yaml
+provider: mqtt
+properties:
+  url: mqtt://${MQTT_HOST:-localhost}:${MQTT_PORT:-1883}
+  username: ${MQTT_USERNAME}
+  password: ${MQTT_PASSWORD}
+  # ...
+```
+
+| Syntax             | Result                                               |
+| ------------------ | ---------------------------------------------------- |
+| `${NAME}`          | Value of `NAME`. Startup fails if it is not set      |
+| `${NAME:-default}` | Value of `NAME`, or `default` if it's unset or empty |
+| `$${`              | A literal `${`                                       |
+
+- Where an option expects a number or a boolean, such as `port: ${PORT}`, the
+  value is converted automatically.
+- In JSON, references must be inside a string: `"port": "${PORT}"`.
+- Only values can have references, not property names.
+- A default can't contain `}`, or another reference.
+
+`v2ca` reads the variables from its own environment and doesn't load `.env`
+files.
+
 ## Top-Level Schema
 
 Every configuration file has the same top-level structure - a `provider`
